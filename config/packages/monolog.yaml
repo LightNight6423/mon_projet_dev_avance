@@ -1,0 +1,74 @@
+monolog:
+    channels: # To see all channels, run bin/console debug:autowiring logger
+        - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
+        - action      # Journal des actions : une ligne par appel de contrôleur (cf. ActionLogSubscriber)
+
+    handlers:
+        # Journal des actions, commun à tous les environnements.
+        # Rotation : un fichier par jour (ex. var/log/dev-2026-11-30.log),
+        # seuls les 20 derniers fichiers sont conservés, les plus anciens sont supprimés automatiquement.
+        action:
+            type: rotating_file
+            path: "%kernel.logs_dir%/%kernel.environment%.log"
+            filename_format: "{filename}-{date}"
+            date_format: "Y-m-d"
+            max_files: 20
+            level: debug
+            channels: [action]
+            formatter: monolog.formatter.action
+
+when@dev:
+    monolog:
+        handlers:
+            # Logs internes de Symfony (Doctrine, routing, sécurité...), séparés du journal des actions
+            main:
+                type: rotating_file
+                path: "%kernel.logs_dir%/symfony-%kernel.environment%.log"
+                filename_format: "{filename}-{date}"
+                date_format: "Y-m-d"
+                max_files: 20
+                level: debug
+                channels: ["!event", "!action"]
+            console:
+                type: console
+                process_psr_3_messages: false
+                channels: ["!event", "!doctrine", "!console", "!action"]
+
+when@test:
+    monolog:
+        handlers:
+            main:
+                type: fingers_crossed
+                action_level: error
+                handler: nested
+                excluded_http_codes: [404, 405]
+                channels: ["!event", "!action"]
+            nested:
+                type: stream
+                path: "%kernel.logs_dir%/symfony-%kernel.environment%.log"
+                level: debug
+
+when@prod:
+    monolog:
+        handlers:
+            main:
+                type: fingers_crossed
+                action_level: error
+                handler: nested
+                excluded_http_codes: [404, 405]
+                channels: ["!deprecation", "!action"]
+                buffer_size: 50 # How many messages should be saved? Prevent memory leaks
+            nested:
+                type: stream
+                path: php://stderr
+                level: debug
+                formatter: monolog.formatter.json
+            console:
+                type: console
+                process_psr_3_messages: false
+                channels: ["!event", "!doctrine", "!action"]
+            deprecation:
+                type: stream
+                channels: [deprecation]
+                path: php://stderr
+                formatter: monolog.formatter.json
