@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>Accès refusé</h1>
+<p class="errorCode">Error 403 Forbidden</p>
+<p class="detail">Vous n'avez pas l'autorisation d'accéder à cette page.</p>
+<a class="aBtn" href="{{ path('home') }}">Retourner à l'accueil</a>
+
+{% endblock %}
