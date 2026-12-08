@@ -20,7 +20,7 @@ final class CollectController extends AbstractController
     public function index(Request $request, CollectRepository $collectRepository, UtilisateurRepository $utilisateurRepository): Response
     {
         // Filtres passés en GET : ?utilisateur=<id>&statut=<valeur de l'enum>
-        $utilisateurId = $request->query->getInt('utilisateur');
+        $utilisateurId = (int) $request->query->getString('utilisateur');
         $utilisateur = $utilisateurId > 0 ? $utilisateurRepository->find($utilisateurId) : null;
         $statut = StatutJeuEnum::tryFrom($request->query->getString('statut'));
 
@@ -38,7 +38,7 @@ final class CollectController extends AbstractController
     {
         $collect = new Collect();
         // Pré-sélection du joueur depuis la liste des utilisateurs (?utilisateur=<id>)
-        if ($utilisateur = $utilisateurRepository->find($request->query->getInt('utilisateur'))) {
+        if ($utilisateur = $utilisateurRepository->find((int) $request->query->getString('utilisateur'))) {
             $collect->setUtilisateur($utilisateur);
         }
         // Valeurs par défaut : ces colonnes ne sont pas nullables et ne sont plus saisies à la main
