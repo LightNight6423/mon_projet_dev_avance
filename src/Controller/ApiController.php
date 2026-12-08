@@ -30,7 +30,7 @@ final class ApiController extends AbstractController
                 'developpeur' => $jeu->getDeveloppeur(),
                 'description' => $jeu->getDescription(),
                 'prix' => $jeu->getPrix(),
-                'dateSortie' => $jeu->getDateSortie()->format('Y-m-d'),
+                'dateSortie' => $jeu->getDateSortie()?->format('Y-m-d'),
                 'image' => $jeu->getImageUrl(),
                 'editeur' => $jeu->getEditeur() ? [
                     'id' => $jeu->getEditeur()->getId(),
@@ -61,7 +61,7 @@ final class ApiController extends AbstractController
                 'developpeur' => $jeuVideo->getDeveloppeur(),
                 'description' => $jeuVideo->getDescription(),
                 'prix' => $jeuVideo->getPrix(),
-                'dateSortie' => $jeuVideo->getDateSortie()->format('Y-m-d'),
+                'dateSortie' => $jeuVideo->getDateSortie()?->format('Y-m-d'),
                 'image' => $jeuVideo->getImageUrl(),
                 'editeur' => $jeuVideo->getEditeur() ? [
                     'id' => $jeuVideo->getEditeur()->getId(),
@@ -89,7 +89,7 @@ final class ApiController extends AbstractController
                     'Titre' => $jeu->getTitre(),
                     'description' => $jeu->getDescription(),
                     'prix' => $jeu->getPrix(),
-                    'dateSortie' => $jeu->getDateSortie()->format('Y-m-d'),
+                    'dateSortie' => $jeu->getDateSortie()?->format('Y-m-d'),
                     'image' => $jeu->getImageUrl(),
                 ], $genre->getJeuVideos()->toArray())
             ], $genres)
@@ -120,7 +120,7 @@ final class ApiController extends AbstractController
                     'Titre' => $jeu->getTitre(),
                     'description' => $jeu->getDescription(),
                     'prix' => $jeu->getPrix(),
-                    'dateSortie' => $jeu->getDateSortie()->format('Y-m-d'),
+                    'dateSortie' => $jeu->getDateSortie()?->format('Y-m-d'),
                     'image' => $jeu->getImageUrl(),
                 ], $genre->getJeuVideos()->toArray())
             ]
@@ -169,6 +169,13 @@ final class ApiController extends AbstractController
                 'success' => false,
                 'message' => 'Genre non trouvé'
             ], 404);
+        }
+
+        if (!$genre->getJeuVideos()->isEmpty()) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Impossible de supprimer ce genre : il est encore utilisé par au moins un jeu vidéo.'
+            ], Response::HTTP_CONFLICT);
         }
 
         $entityManager->remove($genre);

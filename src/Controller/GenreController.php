@@ -26,6 +26,7 @@ final class GenreController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $genre = new Genre();
+        $genre->setCreatedAt(new \DateTimeImmutable());
         $form = $this->createForm(GenreType::class, $genre);
         $form->handleRequest($request);
 
@@ -72,6 +73,13 @@ final class GenreController extends AbstractController
     public function delete(Request $request, Genre $genre, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$genre->getId(), $request->getPayload()->getString('_token'))) {
+            // Encore utilisé : la base refuserait la suppression (clé étrangère)
+            if (!$genre->getJeuVideos()->isEmpty()) {
+                $this->addFlash('error', 'Impossible de supprimer ce genre : il est encore utilisé par au moins un jeu vidéo.');
+
+                return $this->redirectToRoute('app_genre_show', ['id' => $genre->getId()], Response::HTTP_SEE_OTHER);
+            }
+
             $entityManager->remove($genre);
             $entityManager->flush();
         }

@@ -72,6 +72,13 @@ final class EditeurController extends AbstractController
     public function delete(Request $request, Editeur $editeur, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$editeur->getId(), $request->getPayload()->getString('_token'))) {
+            // Encore utilisé : la base refuserait la suppression (clé étrangère)
+            if (!$editeur->getJeuVideos()->isEmpty()) {
+                $this->addFlash('error', 'Impossible de supprimer cet éditeur : il est encore utilisé par au moins un jeu vidéo.');
+
+                return $this->redirectToRoute('app_editeur_show', ['id' => $editeur->getId()], Response::HTTP_SEE_OTHER);
+            }
+
             $entityManager->remove($editeur);
             $entityManager->flush();
         }

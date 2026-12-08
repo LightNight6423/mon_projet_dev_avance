@@ -132,6 +132,13 @@ final class JeuVideoController extends AbstractController
     public function delete(Request $request, JeuVideo $jeuVideo, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$jeuVideo->getId(), $request->getPayload()->getString('_token'))) {
+            // Encore utilisé : la base refuserait la suppression (clé étrangère)
+            if (!$jeuVideo->getCollects()->isEmpty()) {
+                $this->addFlash('error', 'Impossible de supprimer ce jeu vidéo : il est encore présent dans au moins une collection.');
+
+                return $this->redirectToRoute('app_jeu_video_show', ['id' => $jeuVideo->getId()], Response::HTTP_SEE_OTHER);
+            }
+
             $entityManager->remove($jeuVideo);
             $entityManager->flush();
         }

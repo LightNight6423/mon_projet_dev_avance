@@ -75,6 +75,11 @@
                         </nav>
                     {% endblock %}
 
+                    {# =========================== MESSAGES =========================== #}
+                    {% for message in app.flashes('error') %}
+                        <div class="alert-error" role="alert">{{ message }}</div>
+                    {% endfor %}
+
                     {# =========================== CONTENU ============================ #}
                     <main class="flex-1">
                         {% block body %}{% endblock %}
